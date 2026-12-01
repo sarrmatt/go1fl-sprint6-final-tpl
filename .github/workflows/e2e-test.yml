@@ -10,25 +10,22 @@ jobs:
 
   firstfloortest:
     runs-on: ubuntu-latest
-    container: golang:1.24
+    container: golang:1.27
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Download autotests binaries
-        uses: robinraju/release-downloader@v1.8
+      - name: Checkout autotests
+        uses: actions/checkout@v2
         with:
           repository: sarrmatt/go-autotests
-          latest: true
-          fileName: "*"
-          out-file-path: .tools
-          token: ${{ secrets.GITHUB_TOKEN }}
+          path: .autotests
 
-      - name: Setup autotest binary
+      - name: Build firstfloortest
         run: |
-          chmod -R +x $GITHUB_WORKSPACE/.tools
-          mv $GITHUB_WORKSPACE/.tools/firstfloortest /usr/local/bin/firstfloortest
+          cd .autotests
+          go test -c -o /usr/local/bin/firstfloortest ./cmd/firstfloortest/...
 
       - name: Build server binary
         run: |
